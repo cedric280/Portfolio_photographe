@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#141411">
+    <meta name="description" content="La galerie photographique de Johann Cédric, Art &amp; Code Studios à Ouagadougou. Portraits, événements et paysages.">
+    <title>Galerie photographique · Art &amp; Code Studios</title>
+    <link rel="icon" href="assets/galerie/art-et-code.png" type="image/png">
+    <link rel="stylesheet" href="assets/css/galerie.css">
+    <script defer src="assets/js/catalogue.js"></script>
+    <script defer src="assets/js/galerie.js"></script>
+</head>
+<body>
+    <header class="site-bar">
+        <div class="wrap bar-inner">
+            <a class="brand" href="index.html#home" aria-label="Art et Code Studios, accueil">
+                <img src="assets/galerie/art-et-code.png" alt="" width="54" height="41">
+                <span>Art &amp; Code <i>Studios</i></span>
+            </a>
+            <nav aria-label="Navigation principale">
+                <a href="index.html#portfolio">Retour au portfolio</a>
+                <a href="index.html#contact">Contact <span aria-hidden="true">↗</span></a>
+            </nav>
+        </div>
+    </header>
+    <main class="wrap">
+        <header class="masthead">
+            <h1>La <em>galerie</em><span>.</span></h1>
+            <p>Johann Cédric <small>Photographe · Ouagadougou</small></p>
+        </header>
+        <div class="collection">
+            <aside class="album-panel" aria-label="Filtrer la galerie">
+                <h2 id="album-label">Albums</h2>
+                <div id="albums" role="group" aria-labelledby="album-label"></div>
+                <label class="mobile-albums">Album <select id="album-select"></select></label>
+            </aside>
+            <section class="wall" aria-labelledby="collection-title">
+                <div class="wall-heading"><h2 id="collection-title">Toutes les photos</h2><p id="photo-count" aria-live="polite"></p></div>
+                <div id="mosaic" class="mosaic"></div>
+                <button id="more" type="button" hidden>Afficher la suite</button>
+                <noscript>Activez JavaScript pour parcourir les albums et ouvrir la visionneuse.</noscript>
+            </section>
+        </div>
+    </main>
+    <dialog id="viewer" aria-label="Photographie en grand format">
+        <div class="dialog-inner">
+            <button id="close-view" type="button" autofocus>Fermer <span aria-hidden="true">×</span></button>
+            <img id="large-photo" alt="" decoding="async">
+            <div class="dialog-foot">
+                <p id="large-caption" aria-live="polite"></p>
+                <div class="stepper"><button type="button" data-step="-1" aria-label="Photographie précédente">←</button><button type="button" data-step="1" aria-label="Photographie suivante">→</button></div>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>

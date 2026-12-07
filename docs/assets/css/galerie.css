@@ -1,0 +1,104 @@
+@font-face {
+    font-family: Blacksword;
+    src: url('../fonts/Blacksword.otf') format('opentype');
+    font-display: swap;
+}
+:root {
+    color-scheme: dark;
+    --paper: #eeeae2;
+    --ink: #141411;
+    --orange: #ff794c;
+    --muted: #b5b0a7;
+    --line: #46453d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--paper); font: 16px/1.5 Arial, sans-serif; }
+h1, h2, h3, figure, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+.wrap { width: min(90%, 1360px); margin-inline: auto; }
+.site-bar { border-bottom: 1px solid var(--line); }
+.bar-inner, nav, .brand, .masthead, figcaption, .selection-head, .stepper, .dialog-foot {
+    display: flex; align-items: center; justify-content: space-between;
+}
+.bar-inner { min-height: 78px; gap: 16px; }
+.brand { justify-content: flex-start; gap: 13px; }
+.brand img { width: 52px; height: 42px; object-fit: contain; background: #faf8f3; border-radius: 3px; padding: 3px; }
+.brand span { font: 22px/1.5 Blacksword, Georgia, serif; }
+.brand i { font-style: normal; color: var(--orange); }
+nav { gap: clamp(16px, 3vw, 40px); font-size: .85rem; }
+nav a { padding-block: 12px; }
+nav a:hover { color: var(--orange); }
+nav span { color: var(--orange); }
+.masthead { align-items: end; padding-block: clamp(30px, 4vw, 60px) 24px; border-bottom: 1px solid var(--line); gap: 16px; }
+h1 { font: 400 clamp(58px, 7.2vw, 108px)/1 Georgia, serif; letter-spacing: -.065em; }
+h1 em { font-weight: 400; }
+h1 span { color: var(--orange); }
+.masthead p { text-align: right; padding-bottom: 4px; font-size: .95rem; }
+.masthead small { display: block; margin-top: 1px; font-size: .79rem; color: var(--muted); }
+.stepper { justify-content: flex-end; gap: 8px; }
+.stepper button, #close-view { background: transparent; border: 1px solid var(--line); }
+.stepper button { border-radius: 50%; width: 44px; height: 44px; font-size: 19px; }
+button:hover { border-color: var(--orange); color: var(--orange); }
+[hidden] { display: none; }
+dialog { position: fixed; inset: 0; margin: 0; border: 0; background: #0d0d0c; color: var(--paper); width: 100%; height: 100%; max-width: none; max-height: none; padding: clamp(12px, 3vw, 36px); }
+dialog::backdrop { background: #0d0d0c; }
+body:has(dialog[open]) { overflow: hidden; }
+.dialog-inner { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 14px; }
+#close-view { justify-self: end; padding: 8px 15px; border-radius: 24px; }
+#close-view span { margin-left: 6px; }
+#large-photo { height: 100%; width: 100%; object-fit: contain; }
+.dialog-foot { gap: 16px; }
+#large-caption { font: 1.1rem Georgia, serif; }
+@media (max-width: 740px) {
+    .wrap { width: min(92%, 640px); }
+    .bar-inner { min-height: 60px; }
+    .brand { gap: 8px; }
+    .brand span { font-size: 16px; }
+    .brand img { width: 39px; height: 31px; }
+    nav { gap: 12px; font-size: .75rem; }
+    h2 { margin: 8px 0; }
+    .masthead { padding-bottom: 18px; }
+}
+@media (max-width: 450px) {
+    .brand span { display: none; }
+    .masthead { align-items: start; flex-direction: column; gap: 9px; padding-block: 24px 16px; }
+    .masthead small { display: inline; font-size: .72rem; }
+    .masthead small::before { content: ' · '; }
+    .masthead p { padding: 0; text-align: left; font-size: .78rem; }
+    h1 { font-size: clamp(45px, 13vw, 58px); }
+}
+.collection { display: grid; grid-template-columns: minmax(155px, 18%) minmax(0, 1fr); gap: clamp(22px, 4vw, 66px); padding: 30px 0 65px; }
+.album-panel { align-self: start; position: sticky; top: 24px; max-height: calc(100vh - 50px); overflow: auto; }
+.album-panel h2, .mobile-albums { font: 600 .7rem/1.5 Arial, sans-serif; color: var(--muted); letter-spacing: .13em; text-transform: uppercase; }
+#albums { display: grid; gap: 2px; margin-top: 14px; }
+#albums button { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-left: 2px solid transparent; background: transparent; padding: 10px 12px; font-size: .89rem; overflow-wrap: anywhere; }
+#albums span, #photo-count { color: var(--muted); font: .75rem/1.5 Consolas, monospace; }
+#albums [aria-pressed=true] { border-color: var(--orange); color: var(--paper); background: #24231e; }
+#albums [aria-pressed=true] span { color: var(--orange); }
+.mobile-albums { display: none; }
+.wall-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.wall-heading h2 { margin: 0; font: 400 clamp(1.65rem, 3vw, 2.6rem)/1.1 Georgia, serif; letter-spacing: -.045em; overflow-wrap: anywhere; }
+#photo-count { flex: none; }
+.mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 12px; align-items: start; }
+.photo { position: relative; display: block; min-width: 0; cursor: zoom-in; }
+.photo img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: center 25%; display: block; background: #282721; }
+.photo-caption { display: flex; flex-direction: column; padding: 7px 0 2px; }
+.photo-caption strong { font: 400 1.12rem/1.22 Georgia, serif; overflow-wrap: anywhere; }
+.photo-caption small { font: .62rem/1.55 Arial,sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.photo:hover strong { color: var(--orange); }
+.feature-first .photo:first-child { grid-column: span 2; grid-row: span 2; }
+.feature-first .photo:first-child .photo-caption strong { font-size: clamp(1.35rem, 2.2vw, 2rem); }
+.mosaic:not(.feature-first) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#more { margin-top: 28px; padding: 10px 18px; border-radius: 24px; border: 1px solid var(--line); background: transparent; }
+@media(max-width:740px) {
+    .collection { display: block; padding-top: 18px; }
+    .album-panel { position: static; max-height: none; margin-bottom: 22px; }
+    #albums, .album-panel h2 { display: none; }
+    .mobile-albums { display: flex; align-items: center; gap: 12px; }
+    #album-select { color: var(--paper); background: #24231e; border: 1px solid var(--line); border-radius: 3px; padding: 10px; min-height: 44px; min-width: 0; max-width: 100%; font: .9rem Arial, sans-serif; }
+    .mosaic { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 10px; }
+    .feature-first .photo:first-child { grid-row: auto; }
+    .mosaic .photo:only-child { grid-column: 1/-1; }
+}

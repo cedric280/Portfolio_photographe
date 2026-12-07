@@ -1,0 +1,6 @@
+/.donnees/
+/originaux/
+.env
+.env.*
+__pycache__/
+/docs/assets/js/.import-*

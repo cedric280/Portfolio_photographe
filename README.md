@@ -1,108 +1,58 @@
-# Portfolio Photographe 3D 📸
+# Art & Code Studios
 
-Un site web portfolio moderne et interactif pour photographe professionnel avec des effets 3D immersifs.
+Portfolio photographique de Johann Cédric à Ouagadougou. Le site présente une sélection de photos, une galerie par événement et les coordonnées du studio.
 
-## ✨ Fonctionnalités
+## Organisation du projet
 
-- **Design 3D moderne** avec animations Three.js
-- **Loader animé** avec icône caméra
-- **Navigation responsive** avec menu hamburger
-- **Portfolio filtrable** par catégories
-- **Animations au scroll** avec ScrollReveal
-- **Optimisé mobile** et tablette
-- **Images haute qualité** d'Unsplash
+| Emplacement | Rôle |
+| --- | --- |
+| `docs/index.html` | Accueil, sélection, prestations et contact |
+| `docs/galerie.html` | Mosaïque, filtres par album et visionneuse |
+| `docs/assets/galerie/` | Vignettes et grands formats WebP |
+| `docs/assets/js/catalogue.js` | Titres, noms d’albums, descriptions et chemins vers les images |
+| `docs/assets/css/` | Styles de l’accueil et de la galerie |
+| `docs/assets/js/` | Navigation, galerie, préchargement et formulaires |
+| `docs/assets/img/`, `brand/`, `fonts/` | Photo de présentation, favicon et police |
+| `scripts/` | Import des albums et export WebP |
+| `serveur.mjs` | Serveur Node.js et API des avis et du contact |
+| `originaux/` | Originaux et archives du dossier de travail local, ignorés par Git |
+| `.donnees/` | Base SQLite locale et messages reçus, ignorés par Git |
 
-## 🚀 Technologies utilisées
+## Publier sur GitHub Pages
 
-- **HTML5** - Structure sémantique
-- **CSS3** - Animations et design moderne
-- **JavaScript ES6** - Interactivité
-- **Three.js** - Effets 3D et particules
-- **ScrollReveal.js** - Animations au scroll
-- **Google Fonts** - Typographie Poppins
-- **Font Awesome** - Icônes
+1. Extraire le ZIP et ajouter le **contenu** du dossier `Portfolio-GitHub-Pages` à la racine d’un nouveau dépôt GitHub public, par exemple `portfolio-photographe`. Vérifier que `docs/index.html` est accessible dans le dépôt. Le fichier caché `docs/.nojekyll` indique à Pages de publier directement les fichiers statiques.
+2. Dans **Settings → Pages**, choisir **Deploy from a branch**, puis la branche **main** et le dossier **/docs**. Enregistrer.
+3. Ouvrir le lien affiché dans **Settings → Pages** dès la fin du déploiement. Vérifier le bouton **Voir toute la galerie**, un filtre d’album, la visionneuse et le lien e-mail.
+4. Pour une mise à jour, publier les fichiers modifiés sur la même branche. Pour un nouvel album, envoyer le catalogue et ses nouveaux WebP dans le même commit.
 
-## 📂 Structure du projet
+Sur GitHub Pages, les visiteurs contactent le studio depuis les liens e-mail et téléphone. Le formulaire et les avis apparaissent lorsque le site se connecte à l’API du serveur Node. Si tu réutilises un ancien dépôt, vérifie son historique avant de le rendre public. Le ZIP est préparé pour repartir avec un dépôt neuf et contient uniquement les fichiers à importer.
 
-```
-Portfolio_photographe/
-├── index.html              # Page principale
-├── favicon.svg             # Icône du site
-├── assets/
-│   ├── css/
-│   │   └── styles.css      # Styles principaux
-│   ├── js/
-│   │   ├── main.js         # JavaScript principal
-│   │   └── scrollreveal.min.js
-│   └── img/
-│       └── credits.md      # Crédits des images
-└── README.md               # Documentation
+[Configuration officielle de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## Prévisualiser et utiliser les formulaires
+
+Ouvrir `docs/index.html` dans un navigateur pour visualiser l’édition statique. Pour utiliser les formulaires, installer Node.js 24 LTS ou ultérieur et lancer depuis la racine du projet :
+
+```powershell
+node serveur.mjs
 ```
 
-## 🎨 Sections du site
+Ouvrir `http://127.0.0.1:4187`. Les avis sont publics dans ce mode. Les messages de contact sont enregistrés dans SQLite. Pour les consulter sur la machine qui héberge le serveur :
 
-1. **Hero** - Présentation avec titre animé et effets 3D
-2. **À propos** - Présentation du photographe avec compétences
-3. **Portfolio** - Galerie filtrable avec 6 projets
-4. **Services** - Services proposés avec cartes stylisées
-5. **Contact** - Formulaire de contact professionnel
-6. **Footer** - Informations de contact et liens
-
-## 🖼️ Images
-
-Toutes les images sont sous licence libre d'Unsplash :
-- Portrait professionnel (À propos)
-- 6 images de portfolio (portraits, mariages, paysages, événements)
-- Crédit complet dans `assets/img/credits.md`
-
-## 🌐 Utilisation
-
-1. **Serveur local** :
-   ```bash
-   python -m http.server 8000
-   ```
-   Puis ouvrir http://localhost:8000
-
-2. **Live Server** (VS Code) :
-   - Clic droit sur `index.html`
-   - "Open with Live Server"
-
-## 📱 Responsive Design
-
-- **Mobile** : < 480px
-- **Tablette** : 481px - 768px
-- **Desktop** : > 768px
-
-## 🔧 Personnalisation
-
-### Couleurs (dans `styles.css`)
-```css
-:root {
-    --primary-color: #ff6b35;    /* Orange principal */
-    --secondary-color: #1a1a1a;  /* Gris foncé */
-    --accent-color: #ffd700;     /* Or */
-}
+```powershell
+node serveur.mjs --messages
 ```
 
-### Images
-Remplacez les URLs Unsplash par vos propres images dans `index.html`
+Le contact est consultable avec cette commande. Une notification par e-mail nécessite un service d’envoi supplémentaire. Pour déployer le mode complet, utiliser un hébergement Node en HTTPS et configurer `HOST=0.0.0.0`, le `PORT` fourni et `PORTFOLIO_DATA_DIR` vers un volume persistant. Sauvegarder la base SQLite de ce volume.
 
-### Contenu
-Modifiez le texte dans `index.html` selon vos besoins
+## Ajouter un reportage
 
-## 📋 TODO / Améliorations possibles
+Installer Python 3 et Pillow (`py -m pip install Pillow` sous Windows) puis regrouper les fichiers JPEG, PNG ou WebP de l’événement dans un dossier. Les originaux peuvent être rangés dans `originaux/photos/`. Depuis la racine :
 
-- [ ] Système de gestion de contenu (CMS)
-- [ ] Formulaire de contact fonctionnel (PHP/Node.js)
-- [ ] Mode sombre/clair
-- [ ] Multilingue
-- [ ] Optimisation SEO avancée
-- [ ] PWA (Progressive Web App)
+```powershell
+node scripts/importer-album.mjs "D:/Photos/Festival" "Festival de décembre"
+```
 
-## 📄 Licence
+Si Python est installé ailleurs, définir `PORTFOLIO_PYTHON` avec le chemin de son exécutable. L’import applique le profil couleur de l’original et produit des WebP en sRGB, jusqu’à 800 px pour la vignette et 2 048 px pour la visionneuse. Un second import dans le même album ignore les fichiers déjà inscrits au catalogue. Relire ensuite les titres et descriptions dans `docs/assets/js/catalogue.js`. Une photo peut être retirée de la galerie en supprimant son entrée du catalogue. L’accueil utilise sa propre sélection dans `docs/index.html`.
 
-Ce projet est sous licence libre. Les images utilisées sont sous licence Unsplash.
-
----
-
-**Créé avec ❤️ pour les photographes professionnels**
+Les images du portfolio, les ressources de marque et les données de contact sont celles du projet d’origine. Vérifier les autorisations de publication des photos avant de mettre en ligne de nouveaux reportages.
