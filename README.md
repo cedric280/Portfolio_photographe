@@ -7,7 +7,7 @@ Portfolio photographique de Johann Cédric à Ouagadougou. Le site présente une
 | Emplacement | Rôle |
 | --- | --- |
 | `docs/index.html` | Accueil, sélection, prestations et contact |
-| `docs/galerie.html` | Mosaïque, filtres par album et visionneuse |
+| `docs/galerie.html` | Aperçu de chaque événement en mosaïque (jusqu’à trois photos). Le titre ouvre l’album complet et un clic sur une photo ouvre la visionneuse de cet album. |
 | `docs/assets/galerie/` | Vignettes et grands formats WebP |
 | `docs/assets/js/catalogue.js` | Titres, noms d’albums, descriptions et chemins vers les images |
 | `docs/assets/css/` | Styles de l’accueil et de la galerie |

@@ -102,3 +102,21 @@ body:has(dialog[open]) { overflow: hidden; }
     .feature-first .photo:first-child { grid-row: auto; }
     .mosaic .photo:only-child { grid-column: 1/-1; }
 }
+
+.event-group + .event-group { margin-top: clamp(28px, 5vw, 58px); }
+.event-group h3 { border-top: 1px solid var(--line); }
+.event-group h3 button {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    width: 100%; padding: 16px 0 12px; border: 0; background: transparent;
+    text-align: left; font: 400 clamp(1.25rem, 2.5vw, 1.9rem)/1.2 Georgia, serif;
+}
+.event-group h3 span { flex: none; color: var(--muted); font: .8rem/1.5 Arial, sans-serif; }
+.event-group h3 button:hover span { color: var(--orange); }
+.event-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.event-tiles:has(> :nth-child(3)) { grid-template-columns: 3fr 2fr; }
+.event-tiles:has(> :nth-child(3)) > :first-child { grid-row: span 2; }
+.event-tiles img { height: 100%; aspect-ratio: auto; }
+.event-tiles .photo { height: clamp(140px, 18vw, 255px); overflow: hidden; }
+.event-tiles:has(> :nth-child(3)) > :first-child { height: auto; }
+.event-tiles .photo:only-child { grid-column: 1 / -1; height: clamp(180px, 26vw, 365px); }
+.event-tiles .photo-caption { display: none; }
