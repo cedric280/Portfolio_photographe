@@ -8,7 +8,7 @@
 
 /* Variables CSS */
 :root {
-    --primary-color: var(--studio-coral);
+    --primary-color: var(--studio-aqua);
     --secondary-color: var(--studio-navy);
     --accent-color: var(--studio-aqua);
     --text-color: var(--studio-midnight);
@@ -1040,7 +1040,7 @@ section {
     color: var(--text-light);
     margin-top: 0.3rem;
 }
-.char-count.warn { color: var(--studio-coral); }
+.char-count.warn { color: var(--studio-error); }
 
 /*=============== TOAST ===============*/
 .toast {
@@ -1063,7 +1063,7 @@ section {
 }
 .toast.show  { transform: translateX(-50%) translateY(0); }
 .toast.success { border-left-color: var(--studio-aqua); }
-.toast.error   { border-left-color: var(--studio-coral); }
+.toast.error   { border-left-color: var(--studio-error); }
 
 /*=============== SCROLL TO TOP ===============*/
 .scroll-top {
@@ -1109,7 +1109,7 @@ section {
 .portfolio-suite { margin-top: 2.5rem; text-align: center; }
 .portfolio-suite a { display: inline-flex; align-items: center; gap: .75rem; }
 .form-status:not(:empty) { margin-top: .9rem; color: var(--studio-white); }
-.form-status[data-error=true] { color: var(--studio-coral); }
+.form-status[data-error=true] { color: var(--studio-error); }
 
 [hidden] { display: none !important; }
 .contact-content.contact-direct { grid-template-columns: 1fr; }

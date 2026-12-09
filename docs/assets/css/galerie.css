@@ -7,7 +7,7 @@
     color-scheme: dark;
     --paper: var(--studio-white);
     --ink: var(--studio-midnight);
-    --orange: var(--studio-coral);
+    --accent: var(--studio-aqua);
     --muted: var(--studio-muted);
     --line: var(--studio-edge);
 }
@@ -26,21 +26,21 @@ button { color: inherit; font: inherit; cursor: pointer; }
 .brand { justify-content: flex-start; gap: 13px; }
 .brand img { width: 52px; height: 42px; object-fit: contain; background: var(--studio-white); border-radius: 3px; padding: 3px; }
 .brand span { font: 22px/1.5 Blacksword, Georgia, serif; }
-.brand i { font-style: normal; color: var(--orange); }
+.brand i { font-style: normal; color: var(--accent); }
 nav { gap: clamp(16px, 3vw, 40px); font-size: .85rem; }
 nav a { padding-block: 12px; }
-nav a:hover { color: var(--orange); }
-nav span { color: var(--orange); }
+nav a:hover { color: var(--accent); }
+nav span { color: var(--accent); }
 .masthead { align-items: end; padding-block: clamp(30px, 4vw, 60px) 24px; border-bottom: 1px solid var(--line); gap: 16px; }
 h1 { font: 400 clamp(58px, 7.2vw, 108px)/1 Georgia, serif; letter-spacing: -.065em; }
 h1 em { font-weight: 400; }
-h1 span { color: var(--orange); }
+h1 span { color: var(--accent); }
 .masthead p { text-align: right; padding-bottom: 4px; font-size: .95rem; }
 .masthead small { display: block; margin-top: 1px; font-size: .79rem; color: var(--muted); }
 .stepper { justify-content: flex-end; gap: 8px; }
 .stepper button, #close-view { background: transparent; border: 1px solid var(--line); }
 .stepper button { border-radius: 50%; width: 44px; height: 44px; font-size: 19px; }
-button:hover { border-color: var(--orange); color: var(--orange); }
+button:hover { border-color: var(--accent); color: var(--accent); }
 [hidden] { display: none; }
 dialog { position: fixed; inset: 0; margin: 0; border: 0; background: #071320; color: var(--paper); width: 100%; height: 100%; max-width: none; max-height: none; padding: clamp(12px, 3vw, 36px); }
 dialog::backdrop { background: #071320; }
@@ -76,7 +76,7 @@ body:has(dialog[open]) { overflow: hidden; }
 #albums button { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-left: 2px solid transparent; background: transparent; padding: 10px 12px; font-size: .89rem; overflow-wrap: anywhere; }
 #albums span, #photo-count { color: var(--muted); font: .75rem/1.5 Consolas, monospace; }
 #albums [aria-pressed=true] { border-color: var(--studio-red); color: var(--paper); background: var(--studio-navy); }
-#albums [aria-pressed=true] span { color: var(--orange); }
+#albums [aria-pressed=true] span { color: var(--accent); }
 .mobile-albums { display: none; }
 .wall-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .wall-heading h2 { margin: 0; font: 400 clamp(1.65rem, 3vw, 2.6rem)/1.1 Georgia, serif; letter-spacing: -.045em; overflow-wrap: anywhere; }
@@ -87,7 +87,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .photo-caption { display: flex; flex-direction: column; padding: 7px 0 2px; }
 .photo-caption strong { font: 400 1.12rem/1.22 Georgia, serif; overflow-wrap: anywhere; }
 .photo-caption small { font: .62rem/1.55 Arial,sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
-.photo:hover strong { color: var(--orange); }
+.photo:hover strong { color: var(--accent); }
 .feature-first .photo:first-child { grid-column: span 2; grid-row: span 2; }
 .feature-first .photo:first-child .photo-caption strong { font-size: clamp(1.35rem, 2.2vw, 2rem); }
 .mosaic:not(.feature-first) { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -111,7 +111,7 @@ body:has(dialog[open]) { overflow: hidden; }
     text-align: left; font: 400 clamp(1.25rem, 2.5vw, 1.9rem)/1.2 Georgia, serif;
 }
 .event-group h3 span { flex: none; color: var(--muted); font: .8rem/1.5 Arial, sans-serif; }
-.event-group h3 button:hover span { color: var(--orange); }
+.event-group h3 button:hover span { color: var(--accent); }
 .event-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .event-tiles:has(> :nth-child(3)) { grid-template-columns: 3fr 2fr; }
 .event-tiles:has(> :nth-child(3)) > :first-child { grid-row: span 2; }
