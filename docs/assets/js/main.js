@@ -90,7 +90,7 @@ function createParticles() {
         );
     }
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    const material = new THREE.PointsMaterial({ color: 0xff6b35, size: 0.05 });
+    const material = new THREE.PointsMaterial({ color: getComputedStyle(document.documentElement).getPropertyValue('--studio-aqua').trim(), size: 0.05 });
     particles = new THREE.Points(geometry, material);
     scene.add(particles);
 }
