@@ -10,7 +10,7 @@
 :root {
     --primary-color: var(--studio-aqua);
     --secondary-color: var(--studio-navy);
-    --accent-color: var(--studio-aqua);
+    --accent-color: var(--studio-highlight);
     --text-color: var(--studio-midnight);
     --text-light: var(--studio-muted);
     --white: var(--studio-white);
@@ -100,7 +100,7 @@ body {
 }
 
 .logo span {
-    color: var(--primary-color);
+    color: var(--accent-color);
 }
 
 .nav-menu {

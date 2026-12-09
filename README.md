@@ -7,7 +7,7 @@ Portfolio photographique de Johann Cédric à Ouagadougou. Le site présente une
 | Emplacement | Rôle |
 | --- | --- |
 | `docs/index.html` | Accueil, sélection, prestations et contact |
-| `docs/galerie.html` | Aperçu de chaque événement en mosaïque (jusqu’à trois photos). Le titre ouvre l’album complet et un clic sur une photo ouvre la visionneuse de cet album. |
+| `docs/galerie.html` | Événements classés par nom, chacun avec son aperçu en mosaïque (jusqu’à trois photos). Le titre ouvre l’album complet et un clic sur une photo ouvre la visionneuse de cet album. |
 | `docs/assets/galerie/` | Vignettes et grands formats WebP |
 | `docs/assets/js/catalogue.js` | Titres, noms d’albums, descriptions et chemins vers les images |
 | `docs/assets/css/` | Styles de l’accueil et de la galerie |
@@ -56,3 +56,5 @@ node scripts/importer-album.mjs "D:/Photos/Festival" "Festival de décembre"
 Si Python est installé ailleurs, définir `PORTFOLIO_PYTHON` avec le chemin de son exécutable. L’import applique le profil couleur de l’original et produit des WebP en sRGB, jusqu’à 800 px pour la vignette et 2 048 px pour la visionneuse. Un second import dans le même album ignore les fichiers déjà inscrits au catalogue. Relire ensuite les titres et descriptions dans `docs/assets/js/catalogue.js`. Une photo peut être retirée de la galerie en supprimant son entrée du catalogue. L’accueil utilise sa propre sélection dans `docs/index.html`.
 
 Les images du portfolio, les ressources de marque et les données de contact sont celles du projet d’origine. Vérifier les autorisations de publication des photos avant de mettre en ligne de nouveaux reportages.
+
+La palette commune de l’accueil et de la galerie se trouve dans `docs/assets/css/palette.css`. Le bleu marine du logo (#092F5E) structure les fonds. Le rouge orangé (#ED3106) marque la sélection active, avec des variantes plus sombres pour les boutons et plus claires pour le texte sur fond bleu.

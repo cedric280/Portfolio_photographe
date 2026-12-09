@@ -7,7 +7,7 @@
     color-scheme: dark;
     --paper: var(--studio-white);
     --ink: var(--studio-midnight);
-    --accent: var(--studio-aqua);
+    --accent: var(--studio-highlight);
     --muted: var(--studio-muted);
     --line: var(--studio-edge);
 }

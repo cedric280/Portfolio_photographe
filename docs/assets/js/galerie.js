@@ -5,6 +5,9 @@
         if (!groups.has(photo.album)) groups.set(photo.album, []);
         groups.get(photo.album).push(photo);
     }
+    const albumNames = [...groups.keys()].sort((a, b) =>
+        a.localeCompare(b, 'fr', { numeric: true, sensitivity: 'base' })
+    );
     const grid = document.getElementById('mosaic');
     const filters = document.getElementById('albums');
     const select = document.getElementById('album-select');
@@ -68,7 +71,8 @@
     }
 
     function showGroups() {
-        for (const [album, items] of groups) {
+        for (const album of albumNames) {
+            const items = groups.get(album);
             const section = document.createElement('section');
             section.className = 'event-group';
             const heading = document.createElement('h3');
@@ -121,7 +125,7 @@
         else showGroups();
     }
 
-    for (const album of ['', ...groups.keys()]) {
+    for (const album of ['', ...albumNames]) {
         const name = album || 'Tous les événements';
         const total = album ? groups.get(album).length : photos.length;
         const button = document.createElement('button');
