@@ -46,12 +46,17 @@
     </main>
     <dialog id="viewer" aria-label="Photographie en grand format">
         <div class="dialog-inner">
-            <button id="close-view" type="button" autofocus>Fermer <span aria-hidden="true">×</span></button>
+            <div class="viewer-bar">
+                <span class="gesture-hint">↔ Photos &nbsp; ↕ Albums</span>
+                <button id="close-view" type="button" autofocus>Fermer <span aria-hidden="true">×</span></button>
+            </div>
             <div class="photo-stage">
                 <div class="photo-track">
                     <img alt="" aria-hidden="true" draggable="false">
                     <img id="large-photo" alt="" draggable="false">
                     <img alt="" aria-hidden="true" draggable="false">
+                    <img class="previous-album" alt="" aria-hidden="true" draggable="false">
+                    <img class="next-album" alt="" aria-hidden="true" draggable="false">
                 </div>
             </div>
             <div class="dialog-foot">

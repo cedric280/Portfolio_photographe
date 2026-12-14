@@ -47,7 +47,9 @@ try {
             await rename(dest + '.part', dest);
         }
         const title = path.parse(entry.name).name.replace(/[_-]+/g,' ').trim() || 'Photographie';
-        photos.push({album, title, alt:title + ' — ' + album, thumb:'assets/galerie/' + id + '-apercu.webp', full});
+        const mini = await readFile(path.join(temp, id + '-mini.webp'));
+        const preview = 'data:image/webp;base64,' + mini.toString('base64');
+        photos.push({album, title, alt:title + ' — ' + album, thumb:'assets/galerie/' + id + '-apercu.webp', full, preview});
         known.add(full);
         added++;
     }

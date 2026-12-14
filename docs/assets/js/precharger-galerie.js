@@ -2,13 +2,33 @@
 (() => {
     const connection = navigator.connection;
     const photos = [...document.querySelectorAll('#portfolio img[data-lecture]')];
-    const queue = [...photos.map(photo => photo.src), ...photos.map(photo => photo.dataset.lecture)];
+    const queue = [...photos.map(photo => photo.getAttribute('src')), ...photos.map(photo => photo.dataset.lecture)];
+    let catalogRequested = false;
+
+    function loadCovers() {
+        catalogRequested = true;
+        const script = document.createElement('script');
+        script.src = 'assets/js/catalogue.js';
+        script.fetchPriority = 'low';
+        script.onload = () => {
+            const covers = new Map();
+            for (const photo of window.portfolioPhotos || []) {
+                if (!covers.has(photo.album)) covers.set(photo.album, photo.thumb);
+            }
+            const existing = new Set(photos.map(photo => photo.getAttribute('src')));
+            queue.unshift(...[...covers.values()].filter(url => !existing.has(url)));
+            schedule();
+        };
+        document.head.append(script);
+    }
+
     let pending = false;
 
     function next() {
         if (pending || !queue.length || document.hidden || connection?.saveData ||
             ['slow-2g', '2g'].includes(connection?.effectiveType)) return;
 
+        if (!catalogRequested) loadCovers();
         pending = true;
         const image = new Image();
         image.fetchPriority = 'low';

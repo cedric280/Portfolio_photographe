@@ -46,19 +46,29 @@ dialog { position: fixed; inset: 0; margin: 0; border: 0; background: #071320; c
 dialog::backdrop { background: #071320; }
 body:has(dialog[open]) { overflow: hidden; }
 .dialog-inner { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 14px; }
-#close-view { justify-self: end; padding: 8px 15px; border-radius: 24px; }
+.viewer-bar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.gesture-hint { display: none; margin-right: auto; color: var(--muted); font-size: .85rem; }
+@media (any-pointer: coarse) {
+    .gesture-hint { display: block; }
+}
+#close-view { padding: 8px 15px; border-radius: 24px; }
 #close-view span { margin-left: 6px; }
 .photo-stage {
     min-width: 0;
     overflow: hidden;
-    touch-action: pan-y pinch-zoom;
+    touch-action: pinch-zoom;
     user-select: none;
     -webkit-touch-callout: none;
 }
-.photo-track { display: flex; height: 100%; transform: translateX(-100%); }
-.photo-track img { flex: 0 0 100%; min-width: 0; height: 100%; width: 100%; object-fit: contain; }
+.photo-track { position: relative; height: 100%; }
+.photo-track img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: contain; pointer-events: none; }
+.photo-track img:first-child { transform: translateX(-100%); }
+#large-photo + img { transform: translateX(100%); }
+.previous-album { transform: translateY(-100%); }
+.next-album { transform: translateY(100%); }
 .dialog-foot { gap: 16px; }
-#large-caption { font: 1.1rem Georgia, serif; }
+.stepper { flex-shrink: 0; }
+#large-caption { overflow-wrap: anywhere; font: 1.1rem Georgia, serif; }
 @media (max-width: 740px) {
     .wrap { width: min(92%, 640px); }
     .bar-inner { min-height: 60px; }
@@ -91,7 +101,7 @@ body:has(dialog[open]) { overflow: hidden; }
 #photo-count { flex: none; }
 .mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px 12px; align-items: start; }
 .photo { position: relative; display: block; min-width: 0; cursor: zoom-in; }
-.photo img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: center 25%; display: block; background: var(--studio-navy); }
+.photo img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: center 25%; display: block; background: var(--studio-navy) center 25% / cover; }
 .photo-caption { display: flex; flex-direction: column; padding: 7px 0 2px; }
 .photo-caption strong { font: 400 1.12rem/1.22 Georgia, serif; overflow-wrap: anywhere; }
 .photo-caption small { font: .62rem/1.55 Arial,sans-serif; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }

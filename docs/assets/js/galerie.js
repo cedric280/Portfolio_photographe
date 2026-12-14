@@ -53,29 +53,36 @@
         return entry;
     }
 
-    function settle(offset) {
+    const positions = new Map();
+    const caption = document.getElementById('large-caption');
+    const previousAlbum = viewer.querySelector('.previous-album');
+    const nextAlbum = viewer.querySelector('.next-album');
+
+    function adjacentAlbum(direction) {
+        const index = albumNames.indexOf(viewing[current].album);
+        const name = albumNames[(index + direction + albumNames.length) % albumNames.length];
+        return groups.get(name);
+    }
+
+    function settle(axis, offset) {
         motion?.cancel();
         track.style.removeProperty('transform');
-        if (offset && !reducedMotion.matches) {
-            motion = track.animate([
-                { transform: 'translateX(calc(-100% + ' + offset + 'px))' },
-                { transform: 'translateX(-100%)' }
-            ], { duration: 190, easing: 'ease-out' });
-        }
+        if (!offset || reducedMotion.matches) return;
+        motion = track.animate([
+            { transform: 'translate' + axis + '(' + offset + 'px)' },
+            { transform: 'translate' + axis + '(0px)' }
+        ], { duration: 190, easing: 'ease-out' });
     }
 
     function showPhoto(index, initialSrc) {
-        const version = ++generation;
-        const step = index - current;
-        const offset = drag?.offset || 0;
-        drag = null;
         current = wrap(index);
+        positions.set(viewing, current);
+        const version = ++generation;
         const photo = viewing[current];
-        const caption = document.getElementById('large-caption');
         caption.textContent = (current + 1) + ' / ' + viewing.length + '  ·  ' + photo.album + ' — ' + photo.title;
         for (const button of steps) button.hidden = viewing.length < 2;
+        large.alt = photo.alt;
 
-        // Limiter la mémoire à trois grands formats et cinq aperçus par album.
         const retained = new Set();
         const conserveData = navigator.connection?.saveData;
         function request(url, priority) {
@@ -83,35 +90,42 @@
             return prepare(url, priority);
         }
 
-        for (const delta of [0, 1, -1]) {
-            const slide = slides[delta + 1];
-            if (delta && viewing.length === 1) {
+        // Les cinq positions forment une croix autour de la photo ouverte.
+        function render(slide, item, preloadFull) {
+            if (!item) {
                 slide.removeAttribute('src');
-                continue;
+                return;
             }
-            const item = viewing[wrap(current + delta)];
-            const thumb = request(item.thumb, delta ? 'low' : 'high');
-            const full = delta && conserveData ? null : request(item.full, delta ? 'low' : 'high');
-            if (delta) slide.removeAttribute('src');
-            else if (initialSrc) large.src = initialSrc;
+            const active = slide === large;
+            const priority = active ? 'high' : 'low';
+            const thumb = request(item.thumb, priority);
+            const full = active || (preloadFull && !conserveData) ? request(item.full, priority) : null;
+            const fallback = (active && initialSrc) || item.preview || item.thumb;
 
             function displayReady() {
                 if (version !== generation || !viewer.open) return;
                 const ready = full?.ready ? full : thumb;
-                if (ready.ready && slide.src !== ready.image.src) slide.src = ready.image.src;
+                const source = ready.ready ? ready.image.src : fallback;
+                if (slide.src !== source) slide.src = source;
             }
             displayReady();
             if (!thumb.ready) thumb.done.then(displayReady);
             if (full && !full.ready) full.done.then(displayReady);
-            if (!delta) {
-                large.alt = item.alt;
+            if (active) {
                 Promise.all([thumb.done, full.done]).then(() => {
                     if (version === generation && !thumb.ready && !full.ready) {
-                        large.removeAttribute('src');
-                        caption.textContent += ' · Photo indisponible';
+                        caption.textContent += item.preview ? ' · Aperçu uniquement' : ' · Photo indisponible';
                     }
                 });
             }
+        }
+
+        render(large, photo);
+        render(slides[0], viewing.length > 1 && viewing[wrap(current - 1)], true);
+        render(slides[2], viewing.length > 1 && viewing[wrap(current + 1)], true);
+        for (const [direction, slide] of [[-1, previousAlbum], [1, nextAlbum]]) {
+            const items = adjacentAlbum(direction);
+            render(slide, items !== viewing && items[positions.get(items) ?? 0]);
         }
         if (!conserveData && viewing.length > 3) {
             for (const delta of [2, -2]) request(viewing[wrap(current + delta)].thumb, 'low');
@@ -119,47 +133,71 @@
         for (const url of cache.keys()) {
             if (!retained.has(url)) cache.delete(url);
         }
-        const canSlide = !initialSrc && viewing.length > 1 &&
-            (cache.get(photo.thumb)?.ready || cache.get(photo.full)?.ready);
-        settle(canSlide ? offset + step * stage.clientWidth : 0);
+    }
+
+    function navigate(axis, direction) {
+        const vertical = axis === 'Y';
+        if ((vertical ? albumNames : viewing).length < 2) return cancelDrag();
+        const distance = vertical ? stage.clientHeight : stage.clientWidth;
+        const offset = drag?.offset ?? 0;
+        drag = null;
+        if (vertical) {
+            viewing = adjacentAlbum(direction);
+            showPhoto(positions.get(viewing) ?? 0);
+        } else {
+            showPhoto(current + direction);
+        }
+        settle(axis, offset + direction * distance);
     }
 
     function cancelDrag() {
         if (!drag) return;
-        settle(drag.offset);
+        settle(drag.axis, drag.offset);
         drag = null;
     }
 
     stage.addEventListener('pointerdown', event => {
         if (!event.isPrimary) return cancelDrag();
-        if (event.pointerType !== 'touch' || viewing.length < 2 || window.visualViewport?.scale > 1) return;
+        if (event.pointerType !== 'touch' || window.visualViewport?.scale > 1) return;
         stage.setPointerCapture(event.pointerId);
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, offset: 0 };
     });
-    stage.addEventListener('pointermove', event => {
-        if (drag?.id !== event.pointerId || reducedMotion.matches) return;
+
+    function gesture(event) {
         const dx = event.clientX - drag.x;
-        if (Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+        const dy = event.clientY - drag.y;
+        const x = Math.abs(dx);
+        const y = Math.abs(dy);
+        if (!drag.axis && Math.max(x, y) >= 9) {
+            if (x > y * 1.3 && viewing.length > 1) drag.axis = 'X';
+            if (y > x * 1.3 && albumNames.length > 1) drag.axis = 'Y';
+        }
+        return drag.axis === 'Y' ? dy : dx;
+    }
+
+    stage.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const delta = gesture(event);
+        if (!drag.axis || reducedMotion.matches) return;
         motion?.cancel();
-        const neighbor = dx < 0 ? slides[2] : slides[0];
-        drag.offset = neighbor.naturalWidth ? dx : dx * 0.12;
-        track.style.transform = 'translateX(calc(-100% + ' + drag.offset + 'px))';
+        drag.offset = delta;
+        track.style.transform = 'translate' + drag.axis + '(' + delta + 'px)';
     });
     stage.addEventListener('pointerup', event => {
         if (drag?.id !== event.pointerId) return;
-        const dx = event.clientX - drag.x;
-        const dy = event.clientY - drag.y;
-        if (Math.abs(dx) < Math.min(56, stage.clientWidth * 0.12) || Math.abs(dx) < Math.abs(dy) * 1.4) {
-            return cancelDrag();
-        }
-        showPhoto(current + (dx < 0 ? 1 : -1));
+        const delta = gesture(event);
+        const distance = drag.axis === 'Y' ? stage.clientHeight : stage.clientWidth;
+        if (!drag.axis || Math.abs(delta) < Math.min(56, distance * 0.12)) return cancelDrag();
+        navigate(drag.axis, delta < 0 ? 1 : -1);
     });
+    stage.addEventListener('pointercancel', cancelDrag);
     stage.addEventListener('lostpointercapture', cancelDrag);
     viewer.addEventListener('close', () => {
         if (viewer.open) return;
         generation++;
         drag = null;
-        settle(0);
+        settle('X', 0);
+        positions.clear();
         cache.clear();
         for (const slide of slides) slide.removeAttribute('src');
     });
@@ -174,6 +212,15 @@
         img.decoding = 'async';
         img.loading = priority ? 'eager' : 'lazy';
         img.alt = photo.alt;
+        if (photo.preview) {
+            img.style.backgroundImage = 'url("' + photo.preview + '")';
+            img.onload = () => img.style.removeProperty('background-image');
+            img.onerror = () => {
+                img.onerror = null;
+                img.removeAttribute('srcset');
+                img.src = photo.preview;
+            };
+        }
         img.src = photo.thumb;
         if (photo.display && index === 0 && items.length >= 3) {
             img.sizes = '(max-width:740px) 92vw, 48vw';
@@ -192,7 +239,7 @@
             event.preventDefault();
             viewing = items;
             viewer.showModal();
-            showPhoto(index, img.currentSrc || img.src);
+            showPhoto(index, img.naturalWidth ? img.currentSrc : null);
         });
         return link;
     }
@@ -281,12 +328,12 @@
         appendBatch();
         grid.children[firstNew]?.focus();
     });
-    steps.forEach(button => button.addEventListener('click', () => showPhoto(current + Number(button.dataset.step))));
+    steps.forEach(button => button.addEventListener('click', () => navigate('X', Number(button.dataset.step))));
     viewer.addEventListener('keydown', event => {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault();
-            showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1));
-        }
+        const arrows = { ArrowLeft: ['X', -1], ArrowRight: ['X', 1], ArrowUp: ['Y', -1], ArrowDown: ['Y', 1] };
+        if (!Object.hasOwn(arrows, event.key)) return;
+        event.preventDefault();
+        navigate(...arrows[event.key]);
     });
     document.getElementById('close-view').addEventListener('click', () => viewer.close());
     filter('');

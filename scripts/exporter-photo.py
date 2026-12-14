@@ -1,10 +1,15 @@
-"""Prépare les deux formats WebP d'une photographie pour le navigateur."""
+"""Prépare les formats WebP d'une photographie pour le navigateur."""
 
 import io
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageCms, ImageOps
+
+
+def export_preview(image, destination):
+    preview = ImageOps.contain(image, (80, 80), method=Image.Resampling.LANCZOS)
+    preview.save(destination, format="WEBP", quality=42, icc_profile=b"", exif=b"", xmp=b"")
 
 
 def export(source, folder, stem):
@@ -27,6 +32,7 @@ def export(source, folder, stem):
             image = image.convert("RGB")
         if alpha is not None:
             image.putalpha(alpha)
+        export_preview(image, folder / f"{stem}-mini.webp")
         for suffix, size, quality in [("apercu", 800, 79), ("lecture", 2048, 86)]:
             variant = ImageOps.contain(image, (min(image.width, size), min(image.height, size)),
                                        method=Image.Resampling.LANCZOS)

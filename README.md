@@ -18,11 +18,18 @@ Portfolio photographique de Johann Cédric à Ouagadougou. Le site présente une
 | `originaux/` | Originaux et archives du dossier de travail local, ignorés par Git |
 | `.donnees/` | Base SQLite locale et messages reçus, ignorés par Git |
 
-## Parcourir un album sur mobile
+## Parcourir la galerie sur mobile
 
-Ouvrir une photo, puis glisser vers la gauche pour avancer ou vers la droite pour revenir. Le défilement boucle dans le même album. Les flèches de la visionneuse et du clavier permettent aussi de naviguer.
+Ouvrir une photo puis glisser sur l’image. Les flèches du clavier suivent les mêmes directions.
 
-La mosaïque de l’album prépare les deux premiers grands formats en arrière-plan. La visionneuse conserve ensuite la photo courante, ses deux voisines et jusqu’à cinq aperçus. Elle affiche un aperçu pendant le chargement du grand format. Si le navigateur signale le mode économie de données, seule la photo consultée est demandée en grand format.
+| Glissement du doigt | Résultat |
+| --- | --- |
+| Vers la gauche ou la droite | Photo suivante ou précédente du même album |
+| Vers le haut ou le bas | Album suivant ou précédent dans l’ordre de la galerie |
+
+Les deux parcours sont circulaires. La visionneuse mémorise la dernière photo vue dans chaque album jusqu’à sa fermeture. La mosaïque reste accessible à sa position initiale en refermant la photo.
+
+L’accueil charge en arrière-plan les couvertures des albums lorsque la connexion le permet. L’import ajoute au catalogue un petit aperçu WebP de chaque photo, disponible dès que le catalogue est chargé. La visionneuse prépare les images voisines et les aperçus des deux albums adjacents. Le grand format remplace l’aperçu dès qu’il est décodé. Sa netteté dépend donc du débit et du cache. En mode économie de données, la visionneuse demande uniquement le grand format de la photo ouverte.
 
 ## Publier sur GitHub Pages
 
