@@ -18,6 +18,12 @@ Portfolio photographique de Johann Cédric à Ouagadougou. Le site présente une
 | `originaux/` | Originaux et archives du dossier de travail local, ignorés par Git |
 | `.donnees/` | Base SQLite locale et messages reçus, ignorés par Git |
 
+## Parcourir un album sur mobile
+
+Ouvrir une photo, puis glisser vers la gauche pour avancer ou vers la droite pour revenir. Le défilement boucle dans le même album. Les flèches de la visionneuse et du clavier permettent aussi de naviguer.
+
+La mosaïque de l’album prépare les deux premiers grands formats en arrière-plan. La visionneuse conserve ensuite la photo courante, ses deux voisines et jusqu’à cinq aperçus. Elle affiche un aperçu pendant le chargement du grand format. Si le navigateur signale le mode économie de données, seule la photo consultée est demandée en grand format.
+
 ## Publier sur GitHub Pages
 
 1. Extraire le ZIP et ajouter le **contenu** du dossier `Portfolio-GitHub-Pages` à la racine d’un nouveau dépôt GitHub public, par exemple `portfolio-photographe`. Vérifier que `docs/index.html` est accessible dans le dépôt. Le fichier caché `docs/.nojekyll` indique à Pages de publier directement les fichiers statiques.

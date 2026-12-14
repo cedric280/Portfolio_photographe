@@ -21,21 +21,148 @@
     let current = 0;
     let generation = 0;
 
-    function showPhoto(index) {
-        current = (index + viewing.length) % viewing.length;
-        const photo = viewing[current];
-        const version = ++generation;
-        large.alt = photo.alt;
-        large.src = photo.thumb;
-        const hd = new Image();
-        hd.src = photo.full;
-        hd.decode().then(() => {
-            if (generation === version && viewer.open) large.src = photo.full;
-        }).catch(() => {}); // La miniature reste disponible en cas de coupure.
-        document.getElementById('large-caption').textContent =
-            (current + 1) + ' / ' + viewing.length + '  ·  ' + photo.album + ' — ' + photo.title;
-        for (const step of steps) step.hidden = viewing.length < 2;
+    const stage = viewer.querySelector('.photo-stage');
+    const track = viewer.querySelector('.photo-track');
+    const slides = [...track.children];
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const cache = new Map();
+    let drag;
+    let motion;
+
+    function wrap(index) {
+        return (index + viewing.length) % viewing.length;
     }
+
+    function prepare(url, priority) {
+        const cached = cache.get(url);
+        if (cached) {
+            if (priority === 'high') cached.image.fetchPriority = priority;
+            return cached;
+        }
+        const image = new Image();
+        image.decoding = 'async';
+        image.fetchPriority = priority;
+        image.src = url;
+        const entry = { image, ready: false };
+        entry.done = image.decode().then(() => {
+            entry.ready = true;
+        }).catch(() => {
+            if (cache.get(url) === entry) cache.delete(url);
+        });
+        cache.set(url, entry);
+        return entry;
+    }
+
+    function settle(offset) {
+        motion?.cancel();
+        track.style.removeProperty('transform');
+        if (offset && !reducedMotion.matches) {
+            motion = track.animate([
+                { transform: 'translateX(calc(-100% + ' + offset + 'px))' },
+                { transform: 'translateX(-100%)' }
+            ], { duration: 190, easing: 'ease-out' });
+        }
+    }
+
+    function showPhoto(index, initialSrc) {
+        const version = ++generation;
+        const step = index - current;
+        const offset = drag?.offset || 0;
+        drag = null;
+        current = wrap(index);
+        const photo = viewing[current];
+        const caption = document.getElementById('large-caption');
+        caption.textContent = (current + 1) + ' / ' + viewing.length + '  ·  ' + photo.album + ' — ' + photo.title;
+        for (const button of steps) button.hidden = viewing.length < 2;
+
+        // Limiter la mémoire à trois grands formats et cinq aperçus par album.
+        const retained = new Set();
+        const conserveData = navigator.connection?.saveData;
+        function request(url, priority) {
+            retained.add(url);
+            return prepare(url, priority);
+        }
+
+        for (const delta of [0, 1, -1]) {
+            const slide = slides[delta + 1];
+            if (delta && viewing.length === 1) {
+                slide.removeAttribute('src');
+                continue;
+            }
+            const item = viewing[wrap(current + delta)];
+            const thumb = request(item.thumb, delta ? 'low' : 'high');
+            const full = delta && conserveData ? null : request(item.full, delta ? 'low' : 'high');
+            if (delta) slide.removeAttribute('src');
+            else if (initialSrc) large.src = initialSrc;
+
+            function displayReady() {
+                if (version !== generation || !viewer.open) return;
+                const ready = full?.ready ? full : thumb;
+                if (ready.ready && slide.src !== ready.image.src) slide.src = ready.image.src;
+            }
+            displayReady();
+            if (!thumb.ready) thumb.done.then(displayReady);
+            if (full && !full.ready) full.done.then(displayReady);
+            if (!delta) {
+                large.alt = item.alt;
+                Promise.all([thumb.done, full.done]).then(() => {
+                    if (version === generation && !thumb.ready && !full.ready) {
+                        large.removeAttribute('src');
+                        caption.textContent += ' · Photo indisponible';
+                    }
+                });
+            }
+        }
+        if (!conserveData && viewing.length > 3) {
+            for (const delta of [2, -2]) request(viewing[wrap(current + delta)].thumb, 'low');
+        }
+        for (const url of cache.keys()) {
+            if (!retained.has(url)) cache.delete(url);
+        }
+        const canSlide = !initialSrc && viewing.length > 1 &&
+            (cache.get(photo.thumb)?.ready || cache.get(photo.full)?.ready);
+        settle(canSlide ? offset + step * stage.clientWidth : 0);
+    }
+
+    function cancelDrag() {
+        if (!drag) return;
+        settle(drag.offset);
+        drag = null;
+    }
+
+    stage.addEventListener('pointerdown', event => {
+        if (!event.isPrimary) return cancelDrag();
+        if (event.pointerType !== 'touch' || viewing.length < 2 || window.visualViewport?.scale > 1) return;
+        stage.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, offset: 0 };
+    });
+    stage.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId || reducedMotion.matches) return;
+        const dx = event.clientX - drag.x;
+        if (Math.abs(dx) < Math.abs(event.clientY - drag.y)) return;
+        motion?.cancel();
+        const neighbor = dx < 0 ? slides[2] : slides[0];
+        drag.offset = neighbor.naturalWidth ? dx : dx * 0.12;
+        track.style.transform = 'translateX(calc(-100% + ' + drag.offset + 'px))';
+    });
+    stage.addEventListener('pointerup', event => {
+        if (drag?.id !== event.pointerId) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (Math.abs(dx) < Math.min(56, stage.clientWidth * 0.12) || Math.abs(dx) < Math.abs(dy) * 1.4) {
+            return cancelDrag();
+        }
+        showPhoto(current + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener('lostpointercapture', cancelDrag);
+    viewer.addEventListener('close', () => {
+        if (viewer.open) return;
+        generation++;
+        drag = null;
+        settle(0);
+        cache.clear();
+        for (const slide of slides) slide.removeAttribute('src');
+    });
 
     function makePhoto(items, index, priority) {
         const photo = items[index];
@@ -65,7 +192,7 @@
             event.preventDefault();
             viewing = items;
             viewer.showModal();
-            showPhoto(index);
+            showPhoto(index, img.currentSrc || img.src);
         });
         return link;
     }
@@ -121,8 +248,17 @@
         grid.classList.toggle('mosaic', Boolean(album));
         grid.classList.toggle('feature-first', Boolean(album) && visible.length >= 3);
         more.hidden = true;
-        if (album) appendBatch();
-        else showGroups();
+        cache.clear();
+        if (!album) {
+            showGroups();
+            return;
+        }
+        appendBatch();
+        // Préparer la première ouverture pendant la consultation de la mosaïque.
+        if (!navigator.connection?.saveData && !document.hidden) {
+            for (const item of visible.slice(0, 2)) prepare(item.full, 'low');
+            prepare(visible[visible.length - 1].thumb, 'low');
+        }
     }
 
     for (const album of ['', ...albumNames]) {

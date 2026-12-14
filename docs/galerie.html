@@ -47,7 +47,13 @@
     <dialog id="viewer" aria-label="Photographie en grand format">
         <div class="dialog-inner">
             <button id="close-view" type="button" autofocus>Fermer <span aria-hidden="true">×</span></button>
-            <img id="large-photo" alt="" decoding="async">
+            <div class="photo-stage">
+                <div class="photo-track">
+                    <img alt="" aria-hidden="true" draggable="false">
+                    <img id="large-photo" alt="" draggable="false">
+                    <img alt="" aria-hidden="true" draggable="false">
+                </div>
+            </div>
             <div class="dialog-foot">
                 <p id="large-caption" aria-live="polite"></p>
                 <div class="stepper"><button type="button" data-step="-1" aria-label="Photographie précédente">←</button><button type="button" data-step="1" aria-label="Photographie suivante">→</button></div>
